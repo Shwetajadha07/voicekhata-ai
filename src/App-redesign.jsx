@@ -385,6 +385,7 @@ function App() {
       localStorage.setItem('voicekhataData', JSON.stringify(data))
     } catch (error) {
       console.error('Could not save data:', error)
+            // eslint-disable-next-line react-hooks/set-state-in-effect -- Preserve the storage failure warning.
       setMessage('Warning: Your data could not be saved in this browser.')
     }
   }, [

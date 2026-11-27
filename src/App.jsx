@@ -575,7 +575,7 @@ const [languageLoaded, setLanguageLoaded] = useState(false)
 
 
   const [listening, setListening] = useState(false)
-  const [detectedLanguage, setDetectedLanguage] = useState('')
+  const [, setDetectedLanguage] = useState('')
 
   const mediaRecorderRef = useRef(null)
   const audioChunksRef = useRef([])
@@ -747,8 +747,9 @@ useEffect(() => {
       }
 
       localStorage.setItem(storageKey, JSON.stringify(data))
-    } catch (error) {
+        } catch (error) {
       console.error('Could not save data:', error)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Preserve the storage failure warning.
       setMessage('Warning: Your data could not be saved in this browser.')
     }
   }, [
@@ -1703,8 +1704,6 @@ try {
   const reportProfit = reportSales - reportExpenses
 
   // Overall net difference for existing totals
-  const totalProfit = sales - expenses
-
   // Reports comparison bars
   const maxMetric = Math.max(reportSales, reportExpenses, dues, 1)
 
