@@ -1,0 +1,19 @@
+services:
+  backend:
+    build: .
+    command: node server/server.js
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+
+  frontend:
+    build: .
+    command: npm run dev -- --host 0.0.0.0
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_PROXY_TARGET: http://backend:3001
+    depends_on:
+      - backend

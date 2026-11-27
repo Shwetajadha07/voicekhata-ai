@@ -878,7 +878,7 @@ try {
   formData.append('language_code', preferredLanguage)
 
   const response = await fetch(
-    'http://localhost:3001/api/transcribe',
+    '/api/transcribe',
     {
       method: 'POST',
       body: formData,

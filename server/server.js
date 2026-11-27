@@ -5,7 +5,7 @@ import multer from 'multer'
 import { SarvamAIClient } from 'sarvamai'
 
 const app = express()
-const PORT = 3001
+const PORT = process.env.PORT || 3001
 
 app.use(cors({
   origin: [
@@ -25,14 +25,19 @@ const upload = multer({
 
 const apiKey = process.env.SARVAM_API_KEY
 
-if (!apiKey) {
-  console.error('SARVAM_API_KEY is missing from .env')
-  process.exit(1)
-}
+// Backend should run even when the Sarvam API key is unavailable.
+let client = null
 
-const client = new SarvamAIClient({
-  apiSubscriptionKey: apiKey
-})
+if (apiKey) {
+  client = new SarvamAIClient({
+    apiSubscriptionKey: apiKey
+  })
+  console.log('Sarvam AI transcription is enabled.')
+} else {
+  console.warn(
+    'SARVAM_API_KEY is not configured. Transcription is disabled.'
+  )
+}
 
 const supportedLanguages = {
   en: 'en-IN',
@@ -43,12 +48,20 @@ const supportedLanguages = {
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
-    message: 'VoiceKhata Sarvam backend is running'
+    message: 'VoiceKhata backend is running',
+    transcriptionAvailable: Boolean(client)
   })
 })
 
 app.post('/api/transcribe', upload.single('audio'), async (req, res) => {
   try {
+    if (!client) {
+      return res.status(503).json({
+        success: false,
+        message: 'Voice transcription is currently unavailable. Sarvam API key is not configured.'
+      })
+    }
+
     if (!req.file) {
       return res.status(400).json({
         success: false,
@@ -57,9 +70,7 @@ app.post('/api/transcribe', upload.single('audio'), async (req, res) => {
     }
 
     const selectedLanguage = req.body.language_code || 'mr'
-
-    const sarvamLanguage =
-      supportedLanguages[selectedLanguage]
+    const sarvamLanguage = supportedLanguages[selectedLanguage]
 
     if (!sarvamLanguage) {
       return res.status(400).json({
@@ -96,6 +107,7 @@ app.post('/api/transcribe', upload.single('audio'), async (req, res) => {
   }
 })
 
-app.listen(PORT, () => {
-  console.log(`VoiceKhata backend running at http://localhost:${PORT}`)
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`VoiceKhata backend running on port ${PORT}`)
 })
+
